@@ -7,7 +7,8 @@ import streamlit as st
 st.set_page_config(page_title="EV Charging Readiness", layout="wide")
 
 # ---------- load the data ----------
-ROOT = Path(__file__).resolve().parent.parent
+HERE = Path(__file__).resolve().parent
+ROOT = HERE if (HERE / "data").exists() else HERE.parent
 PROCESSED = ROOT / "data" / "processed"
 
 
