@@ -1,3 +1,4 @@
+import math
 from pathlib import Path
 import pandas as pd
 import plotly.express as px
@@ -109,11 +110,12 @@ def show(fig, height=420):
     fig.update_layout(
         paper_bgcolor="rgba(0,0,0,0)", plot_bgcolor="rgba(0,0,0,0)",
         font=dict(color=t["text"], family="Archivo, sans-serif"),
-        height=height, margin=dict(l=10, r=10, t=55, b=10),
+        height=height, margin=dict(l=20, r=20, t=60, b=20),
         legend=dict(bgcolor="rgba(0,0,0,0)", title_text=""),
     )
-    fig.update_xaxes(gridcolor=t["line"], zerolinecolor=t["line"])
-    fig.update_yaxes(gridcolor=t["line"], zerolinecolor=t["line"])
+    # automargin makes room for long labels, standoff keeps titles off the numbers
+    fig.update_xaxes(gridcolor=t["line"], zerolinecolor=t["line"], automargin=True, title_standoff=15)
+    fig.update_yaxes(gridcolor=t["line"], zerolinecolor=t["line"], automargin=True, title_standoff=15)
     st.plotly_chart(fig, theme=None)
 
 
@@ -179,6 +181,12 @@ def page_overview():
         title="Chargers against adoption: the four groups behind the readiness tiers",
     )
     fig.update_traces(textposition="top center", marker=dict(size=11))
+    low_y = math.log10(plot["ev_share_pct"].min()) - 0.25
+    high_y = math.log10(plot["ev_share_pct"].max()) + 0.35
+    fig.update_yaxes(range=[low_y, high_y],
+                     tickvals=[0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50],
+                     ticktext=["0.1", "0.2", "0.5", "1", "2", "5", "10", "20", "50"],
+                     minor=dict(showgrid=False))
     fig.add_vline(x=median, line_dash="dot", line_color=t["muted"])
     fig.add_hline(y=1, line_dash="dot", line_color=t["muted"])
     fig.add_annotation(xref="paper", yref="paper", x=0.01, y=0.99, showarrow=False, xanchor="left", yanchor="top",
@@ -423,6 +431,7 @@ def page_quality():
                     labels={"x": "", "y": ""}, title="Charging point data by country and year")
     fig.update_layout(coloraxis_showscale=False)
     fig.update_xaxes(side="top", dtick=1)
+    fig.update_yaxes(dtick=1)
     show(fig, height=max(500, 20 * len(grid)))
     st.markdown(
         '<div class="note">Coloured = reported by the country. Grey = estimated by Eurostat. Dark = no data for that year.</div>',
